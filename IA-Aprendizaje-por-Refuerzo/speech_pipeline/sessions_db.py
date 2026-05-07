@@ -63,6 +63,24 @@ class SessionsDB:
         sessions = list(self.data.get(patient_id, []))
         return sorted(sessions, key=lambda item: item.get("timestamp", ""))
 
+    def delete_session(self, patient_id, session_id) -> bool:
+        """Delete a single session and return whether a record was removed."""
+        patient_sessions = list(self.data.get(patient_id, []))
+        updated_sessions = [
+            session for session in patient_sessions if session.get("session_id") != session_id
+        ]
+
+        if len(updated_sessions) == len(patient_sessions):
+            return False
+
+        if updated_sessions:
+            self.data[patient_id] = updated_sessions
+        else:
+            self.data.pop(patient_id, None)
+
+        self._save()
+        return True
+
     def get_all_sessions(self) -> pd.DataFrame:
         """Return all stored sessions flattened into a DataFrame."""
         rows = []

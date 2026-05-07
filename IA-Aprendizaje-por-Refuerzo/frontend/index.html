@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clinical Speech Dashboard</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-soft: #f5f8fc;
+      --surface: #ffffff;
+      --surface-strong: #eef5f4;
+      --text: #1a2b4a;
+      --muted: #58708f;
+      --accent: #0f6e56;
+      --accent-soft: rgba(15, 110, 86, 0.12);
+      --border: #d8e2ed;
+      --danger: #a53c3c;
+      --danger-soft: #fdecec;
+      --shadow: 0 24px 60px rgba(26, 43, 74, 0.09);
+      --radius: 20px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(15, 110, 86, 0.08), transparent 34%),
+        linear-gradient(180deg, #fbfdff 0%, #f1f6fb 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(15, 110, 86, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 110, 86, 0.035) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.8), transparent 85%);
+      opacity: 0.5;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid rgba(216, 226, 237, 0.7);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .brand-kicker {
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .brand-subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.6rem;
+    }
+
+    .nav-link {
+      padding: 0.72rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text);
+      cursor: pointer;
+      font: inherit;
+      transition: transform 180ms ease, background 180ms ease, border-color 180ms ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      transform: translateY(-1px);
+      border-color: rgba(15, 110, 86, 0.35);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    .hero {
+      display: grid;
+      gap: 1.25rem;
+      grid-template-columns: 1.3fr 0.9fr;
+      margin-bottom: 1.4rem;
+    }
+
+    .hero-card,
+    .panel {
+      position: relative;
+      overflow: hidden;
+      padding: 1.4rem;
+      border: 1px solid rgba(216, 226, 237, 0.8);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -40px -60px auto;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(15, 110, 86, 0.16), transparent 70%);
+    }
+
+    .hero h1,
+    .panel h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1.35rem;
+    }
+
+    .panel-intro,
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .status-grid {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 1rem;
+    }
+
+    .status-card {
+      padding: 1rem;
+      border-radius: 16px;
+      background: var(--bg-soft);
+      border: 1px solid rgba(216, 226, 237, 0.8);
+    }
+
+    .status-label {
+      color: var(--muted);
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .status-value {
+      margin-top: 0.4rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .status-value.ok {
+      color: var(--accent);
+    }
+
+    .section-stack {
+      display: grid;
+      gap: 1.4rem;
+    }
+
+    .view {
+      display: none;
+      animation: riseIn 280ms ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes riseIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 1.2rem;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    input,
+    button,
+    textarea {
+      font: inherit;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="file"] {
+      width: 100%;
+      padding: 0.85rem 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus {
+      outline: 2px solid rgba(15, 110, 86, 0.16);
+      border-color: rgba(15, 110, 86, 0.4);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.8rem;
+      margin-top: 1.1rem;
+    }
+
+    .button-primary,
+    .button-secondary,
+    .sort-button {
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 180ms ease, opacity 180ms ease, background 180ms ease;
+    }
+
+    .button-primary {
+      padding: 0.9rem 1.2rem;
+      background: linear-gradient(135deg, var(--accent), #17806a);
+      color: #fff;
+      box-shadow: 0 14px 28px rgba(15, 110, 86, 0.18);
+    }
+
+    .button-secondary {
+      padding: 0.9rem 1.2rem;
+      background: var(--bg-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .button-primary:hover,
+    .button-secondary:hover,
+    .sort-button:hover {
+      transform: translateY(-1px);
+    }
+
+    .button-secondary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .inline-search {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.2rem;
+    }
+
+    .inline-search input {
+      flex: 1 1 250px;
+    }
+
+    .result-block {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(216, 226, 237, 0.8);
+    }
+
+    .result-block.hidden {
+      display: none;
+    }
+
+    .result-headline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .result-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .result-meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .metric-grid {
+      display: grid;
+      gap: 0.9rem;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      margin-top: 1rem;
+    }
+
+    .metric-card {
+      padding: 1rem;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(15, 110, 86, 0.08), rgba(255, 255, 255, 0.9));
+      border: 1px solid rgba(15, 110, 86, 0.12);
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .metric-value {
+      margin-top: 0.45rem;
+      font-family: var(--mono);
+      font-size: 1.28rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .content-grid {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: 0.95fr 1.05fr;
+      margin-top: 1rem;
+    }
+
+    .card {
+      padding: 1rem;
+      border-radius: 18px;
+      background: var(--bg-soft);
+      border: 1px solid rgba(216, 226, 237, 0.85);
+    }
+
+    .card h3 {
+      margin: 0 0 0.8rem;
+      font-size: 1rem;
+    }
+
+    .taxonomy-tree,
+    .taxonomy-tree ul {
+      list-style: none;
+      margin: 0;
+      padding-left: 0.9rem;
+    }
+
+    .taxonomy-tree ul {
+      margin-top: 0.4rem;
+      border-left: 1px solid rgba(15, 110, 86, 0.18);
+    }
+
+    .taxonomy-tree li {
+      margin: 0.45rem 0;
+      line-height: 1.45;
+    }
+
+    .taxonomy-key {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .report-box {
+      max-height: 360px;
+      overflow: auto;
+      white-space: pre-wrap;
+      padding: 1rem;
+      border-radius: 16px;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      margin-top: 1rem;
+      border: 1px solid rgba(216, 226, 237, 0.9);
+      border-radius: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      background: #fff;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: rgba(245, 248, 252, 0.98);
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-align: left;
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody td {
+      padding: 0.95rem 1rem;
+      border-bottom: 1px solid rgba(216, 226, 237, 0.7);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .expandable-row {
+      cursor: pointer;
+      transition: background 180ms ease;
+    }
+
+    .expandable-row:hover {
+      background: rgba(15, 110, 86, 0.05);
+    }
+
+    .detail-row {
+      background: #fbfdff;
+    }
+
+    .detail-row.hidden {
+      display: none;
+    }
+
+    .detail-grid {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: 0.9fr 1.1fr;
+    }
+
+    .mono {
+      font-family: var(--mono);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.32rem 0.7rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .empty-state {
+      padding: 1rem;
+      border-radius: 16px;
+      background: var(--bg-soft);
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .error-box {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.9rem 1rem;
+      border-radius: 14px;
+      background: var(--danger-soft);
+      border: 1px solid rgba(165, 60, 60, 0.18);
+      color: var(--danger);
+      line-height: 1.5;
+    }
+
+    .error-box.visible {
+      display: block;
+    }
+
+    .sort-button {
+      padding: 0;
+      background: transparent;
+      color: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+    }
+
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(241, 246, 251, 0.82);
+      backdrop-filter: blur(6px);
+    }
+
+    .loading-overlay[hidden] {
+      display: none;
+    }
+
+    .spinner-shell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 1.4rem 1.6rem;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: var(--shadow);
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid rgba(15, 110, 86, 0.16);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media (max-width: 980px) {
+      .hero,
+      .content-grid,
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .nav-links {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .shell {
+        padding: 1rem;
+      }
+
+      .form-grid,
+      .status-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="loadingOverlay" class="loading-overlay" hidden>
+    <div class="spinner-shell">
+      <div class="spinner" aria-hidden="true"></div>
+      <div class="muted">Procesando solicitud...</div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-kicker">Clinical Speech Lab</div>
+      <div class="brand-title">Speech Analysis Dashboard</div>
+      <div class="brand-subtitle">Interfaz clínica para análisis, historial y seguimiento longitudinal.</div>
+    </div>
+    <nav class="nav-links" aria-label="Secciones">
+      <button class="nav-link active" data-section="analyze">Analizar sesión</button>
+      <button class="nav-link" data-section="patient">Historial de paciente</button>
+      <button class="nav-link" data-section="batch">Carga masiva</button>
+      <button class="nav-link" data-section="sessions">Todas las sesiones</button>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <article class="hero-card">
+        <h1>Vista centralizada para evaluación acústica y seguimiento clínico</h1>
+        <p>
+          Esta consola conecta con el backend FastAPI en <span class="mono">http://localhost:8000</span>,
+          permite analizar nuevas sesiones, revisar historial por paciente y explorar todas las mediciones
+          guardadas sin depender de frameworks ni pasos de build.
+        </p>
+      </article>
+      <article class="hero-card">
+        <h2>Estado del sistema</h2>
+        <p class="panel-intro">El frontend verifica el backend y mantiene una vista viva del repositorio de sesiones.</p>
+        <div class="status-grid">
+          <div class="status-card">
+            <div class="status-label">API</div>
+            <div id="apiStatus" class="status-value">Comprobando...</div>
+          </div>
+          <div class="status-card">
+            <div class="status-label">Sesiones cargadas</div>
+            <div id="sessionsLoaded" class="status-value mono">0</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <div class="section-stack">
+      <section id="view-analyze" class="panel view active">
+        <h2>Analizar sesión</h2>
+        <p class="panel-intro">Sube un archivo de audio y genera métricas acústicas, taxonomía clínica y reporte narrativo.</p>
+        <form id="analyzeForm">
+          <div class="form-grid">
+            <div class="form-field full">
+              <label for="analyzeFile">Archivo de audio</label>
+              <input id="analyzeFile" name="file" type="file" accept=".wav,.mp3" required>
+            </div>
+            <div class="form-field">
+              <label for="analyzePatientId">ID paciente</label>
+              <input id="analyzePatientId" name="patient_id" type="text" placeholder="P001" required>
+            </div>
+            <div class="form-field">
+              <label for="analyzeSessionId">ID sesión</label>
+              <input id="analyzeSessionId" name="session_id" type="text" placeholder="S01" required>
+            </div>
+            <div class="form-field">
+              <label for="analyzeFeedback">Feedback clínico (1-5, opcional)</label>
+              <input id="analyzeFeedback" name="feedback" type="number" min="1" max="5" step="0.1" placeholder="4">
+            </div>
+          </div>
+          <div class="actions">
+            <button class="button-primary" type="submit">Analizar</button>
+          </div>
+        </form>
+        <div id="analyzeError" class="error-box" role="alert"></div>
+        <div id="analyzeResult" class="result-block hidden"></div>
+      </section>
+
+      <section id="view-patient" class="panel view">
+        <h2>Historial de paciente</h2>
+        <p class="panel-intro">Consulta sesiones previas, expande detalles y revisa la evolución longitudinal.</p>
+        <form id="patientLookupForm" class="inline-search">
+          <input id="patientLookupInput" type="text" placeholder="Ingresa ID de paciente, por ejemplo P001" required>
+          <button class="button-primary" type="submit">Buscar</button>
+          <button id="patientCompareButton" class="button-secondary" type="button" disabled>Ver evolución</button>
+        </form>
+        <div id="patientError" class="error-box" role="alert"></div>
+        <div id="patientHistoryResult" class="result-block hidden"></div>
+        <div id="patientCompareResult" class="result-block hidden"></div>
+      </section>
+
+      <section id="view-batch" class="panel view">
+        <h2>Carga masiva</h2>
+        <p class="panel-intro">
+          Sube un archivo <span class="mono">.zip</span> con audios nombrados como
+          <span class="mono">{paciente}_{sesion}.wav</span>.
+        </p>
+        <form id="batchForm">
+          <div class="form-grid">
+            <div class="form-field full">
+              <label for="batchFile">Archivo ZIP</label>
+              <input id="batchFile" name="file" type="file" accept=".zip" required>
+            </div>
+          </div>
+          <div class="hint">Formato esperado: <span class="mono">{paciente}_{sesion}.wav</span> o <span class="mono">.mp3</span>.</div>
+          <div class="actions">
+            <button class="button-primary" type="submit">Procesar lote</button>
+          </div>
+        </form>
+        <div id="batchError" class="error-box" role="alert"></div>
+        <div id="batchResult" class="result-block hidden"></div>
+      </section>
+
+      <section id="view-sessions" class="panel view">
+        <h2>Todas las sesiones</h2>
+        <p class="panel-intro">Explora todas las sesiones guardadas, ordena por columna y filtra por paciente.</p>
+        <div class="inline-search">
+          <input id="sessionsFilterInput" type="text" placeholder="Filtrar por ID paciente">
+          <button id="sessionsRefreshButton" class="button-secondary" type="button">Actualizar</button>
+        </div>
+        <div id="sessionsError" class="error-box" role="alert"></div>
+        <div id="sessionsResult" class="result-block hidden"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const API_BASE = "http://localhost:8000";
+    const state = {
+      allSessions: [],
+      patientData: null,
+      sort: {
+        key: "timestamp",
+        direction: "desc",
+      },
+    };
+
+    let pendingRequests = 0;
+
+    const loadingOverlay = document.getElementById("loadingOverlay");
+    const navLinks = Array.from(document.querySelectorAll(".nav-link"));
+    const views = Array.from(document.querySelectorAll(".view"));
+    const analyzeForm = document.getElementById("analyzeForm");
+    const patientLookupForm = document.getElementById("patientLookupForm");
+    const patientCompareButton = document.getElementById("patientCompareButton");
+    const batchForm = document.getElementById("batchForm");
+    const sessionsFilterInput = document.getElementById("sessionsFilterInput");
+    const sessionsRefreshButton = document.getElementById("sessionsRefreshButton");
+
+    function setLoading(isLoading) {
+      pendingRequests = isLoading ? pendingRequests + 1 : Math.max(0, pendingRequests - 1);
+      loadingOverlay.hidden = pendingRequests === 0;
+    }
+
+    function showError(elementId, message) {
+      const node = document.getElementById(elementId);
+      node.textContent = message;
+      node.classList.add("visible");
+    }
+
+    function clearError(elementId) {
+      const node = document.getElementById(elementId);
+      node.textContent = "";
+      node.classList.remove("visible");
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatNumber(value) {
+      const numericValue = Number(value);
+      return Number.isFinite(numericValue) ? numericValue.toFixed(2) : "—";
+    }
+
+    function formatTimestamp(value) {
+      if (!value) {
+        return "—";
+      }
+
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) {
+        return value;
+      }
+
+      const day = String(date.getDate()).padStart(2, "0");
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const year = date.getFullYear();
+      const hours = String(date.getHours()).padStart(2, "0");
+      const minutes = String(date.getMinutes()).padStart(2, "0");
+      return `${day}/${month}/${year} ${hours}:${minutes}`;
+    }
+
+    function setActiveSection(sectionKey) {
+      navLinks.forEach((button) => {
+        button.classList.toggle("active", button.dataset.section === sectionKey);
+      });
+      views.forEach((view) => {
+        view.classList.toggle("active", view.id === `view-${sectionKey}`);
+      });
+    }
+
+    function renderTaxonomyTree(value) {
+      if (value === null || value === undefined) {
+        return '<div class="muted">Sin datos disponibles.</div>';
+      }
+
+      if (Array.isArray(value)) {
+        const items = value.map((item) => `<li>${renderTaxonomyTree(item)}</li>`).join("");
+        return `<ul class="taxonomy-tree">${items}</ul>`;
+      }
+
+      if (typeof value === "object") {
+        const items = Object.entries(value).map(([key, item]) => {
+          return `<li><span class="taxonomy-key">${escapeHtml(key)}</span>${renderTaxonomyTree(item)}</li>`;
+        }).join("");
+        return `<ul class="taxonomy-tree">${items}</ul>`;
+      }
+
+      return ` <span>${escapeHtml(String(value))}</span>`;
+    }
+
+    async function apiRequest(path, options = {}) {
+      setLoading(true);
+      try {
+        const response = await fetch(`${API_BASE}${path}`, options);
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const message = data.error || (data.detail && data.detail.error) || `HTTP ${response.status}`;
+          throw new Error(message);
+        }
+        return data;
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function createMetricCards(features) {
+      const metrics = [
+        { key: "pitch_hz_mean", label: "Pitch", suffix: "Hz" },
+        { key: "hnr_db", label: "HNR", suffix: "dB" },
+        { key: "jitter_pct", label: "Jitter", suffix: "%" },
+        { key: "shimmer_pct", label: "Shimmer", suffix: "%" },
+        { key: "pause_ratio", label: "Pause ratio", suffix: "" },
+      ];
+
+      return metrics.map((metric) => {
+        const suffix = metric.suffix ? ` ${metric.suffix}` : "";
+        return `
+          <article class="metric-card">
+            <div class="metric-label">${escapeHtml(metric.label)}</div>
+            <div class="metric-value">${formatNumber(features[metric.key])}${suffix}</div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderAnalyzeResult(data) {
+      const container = document.getElementById("analyzeResult");
+      container.classList.remove("hidden");
+      container.innerHTML = `
+        <div class="result-headline">
+          <div>
+            <div class="result-title">Paciente ${escapeHtml(data.patient_id)} · Sesión ${escapeHtml(data.session_id)}</div>
+            <div class="result-meta">Audio guardado en <span class="mono">${escapeHtml(data.saved_path)}</span></div>
+          </div>
+          <span class="badge">Análisis completado</span>
+        </div>
+        <div class="metric-grid">
+          ${createMetricCards(data.features)}
+        </div>
+        <div class="content-grid">
+          <article class="card">
+            <h3>Taxonomía</h3>
+            ${renderTaxonomyTree(data.taxonomy)}
+          </article>
+          <article class="card">
+            <h3>Reporte clínico</h3>
+            <div class="report-box">${escapeHtml(data.report)}</div>
+          </article>
+        </div>
+      `;
+    }
+
+    function renderPatientHistory(data) {
+      const container = document.getElementById("patientHistoryResult");
+      container.classList.remove("hidden");
+
+      if (!data.sessions.length) {
+        container.innerHTML = `
+          <div class="result-headline">
+            <div>
+              <div class="result-title">Paciente ${escapeHtml(data.patient_id)}</div>
+              <div class="result-meta">No se encontraron sesiones almacenadas.</div>
+            </div>
+          </div>
+          <div class="empty-state">Todavía no hay sesiones para este paciente.</div>
+        `;
+        return;
+      }
+
+      const rows = data.sessions.map((session, index) => {
+        const detailsId = `patient-detail-${index}`;
+        return `
+          <tr class="expandable-row" data-detail-id="${detailsId}">
+            <td>${escapeHtml(session.session_id || "—")}</td>
+            <td>${escapeHtml(formatTimestamp(session.timestamp))}</td>
+            <td class="mono">${formatNumber(session.features.pitch_hz_mean)}</td>
+            <td class="mono">${formatNumber(session.features.hnr_db)}</td>
+            <td class="mono">${formatNumber(session.features.jitter_pct)}</td>
+            <td>${escapeHtml(String(session.cluster ?? "—"))}</td>
+          </tr>
+          <tr id="${detailsId}" class="detail-row hidden">
+            <td colspan="6">
+              <div class="detail-grid">
+                <article class="card">
+                  <h3>Taxonomía completa</h3>
+                  ${renderTaxonomyTree(session.taxonomy)}
+                </article>
+                <article class="card">
+                  <h3>Reporte</h3>
+                  <div class="report-box">${escapeHtml(session.report || "Sin reporte disponible.")}</div>
+                </article>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="result-headline">
+          <div>
+            <div class="result-title">Paciente ${escapeHtml(data.patient_id)}</div>
+            <div class="result-meta">${data.session_count} sesión(es) almacenada(s). Haz clic en una fila para expandir detalles.</div>
+          </div>
+          <span class="badge">${data.session_count} sesiones</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sesión</th>
+                <th>Fecha</th>
+                <th>Pitch</th>
+                <th>HNR</th>
+                <th>Jitter</th>
+                <th>Cluster</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderPatientComparison(data) {
+      const container = document.getElementById("patientCompareResult");
+      container.classList.remove("hidden");
+      const changeSummary = data.significant_changes.length
+        ? data.significant_changes.map((item) => escapeHtml(item)).join(", ")
+        : "Sin cambios significativos detectados.";
+
+      container.innerHTML = `
+        <div class="result-headline">
+          <div>
+            <div class="result-title">Evolución longitudinal de ${escapeHtml(data.patient_id)}</div>
+            <div class="result-meta">${data.session_count} sesión(es) analizada(s).</div>
+          </div>
+          <span class="badge">${escapeHtml(String(data.trend_summary || "stable"))}</span>
+        </div>
+        <div class="content-grid">
+          <article class="card">
+            <h3>Resumen de tendencia</h3>
+            <p class="panel-intro">Trayectoria general: <strong>${escapeHtml(String(data.trend_summary || "stable"))}</strong></p>
+            <p class="panel-intro">Cambios destacados: ${changeSummary}</p>
+          </article>
+          <article class="card">
+            <h3>Reporte comparativo</h3>
+            <div class="report-box">${escapeHtml(data.report || "Sin reporte disponible.")}</div>
+          </article>
+        </div>
+      `;
+    }
+
+    function renderBatchResult(data) {
+      const container = document.getElementById("batchResult");
+      container.classList.remove("hidden");
+
+      const summaryRows = data.summary.length
+        ? data.summary.map((row) => `
+            <tr>
+              <td>${escapeHtml(row.patient_id || "—")}</td>
+              <td>${escapeHtml(row.session_id || "—")}</td>
+              <td class="mono">${formatNumber(row.pitch_hz_mean)}</td>
+              <td class="mono">${formatNumber(row.hnr_db)}</td>
+              <td>${escapeHtml(String(row.cluster ?? "—"))}</td>
+            </tr>
+          `).join("")
+        : `
+          <tr>
+            <td colspan="5" class="muted">No hubo archivos procesados.</td>
+          </tr>
+        `;
+
+      container.innerHTML = `
+        <div class="result-headline">
+          <div>
+            <div class="result-title">Carga masiva completada</div>
+            <div class="result-meta">Procesados: ${data.processed} · Omitidos: ${data.skipped}</div>
+          </div>
+          <span class="badge">${data.processed} procesados</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Paciente</th>
+                <th>Sesión</th>
+                <th>Pitch</th>
+                <th>HNR</th>
+                <th>Cluster</th>
+              </tr>
+            </thead>
+            <tbody>${summaryRows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function getFilteredSortedSessions() {
+      const filterValue = sessionsFilterInput.value.trim().toLowerCase();
+      const sessions = state.allSessions.filter((session) => {
+        return !filterValue || String(session.patient_id || "").toLowerCase().includes(filterValue);
+      });
+
+      const directionFactor = state.sort.direction === "asc" ? 1 : -1;
+      sessions.sort((left, right) => {
+        const leftValue = left[state.sort.key];
+        const rightValue = right[state.sort.key];
+
+        if (state.sort.key === "timestamp") {
+          const leftTime = new Date(leftValue || 0).getTime();
+          const rightTime = new Date(rightValue || 0).getTime();
+          return (leftTime - rightTime) * directionFactor;
+        }
+
+        const leftNumber = Number(leftValue);
+        const rightNumber = Number(rightValue);
+        if (Number.isFinite(leftNumber) && Number.isFinite(rightNumber)) {
+          return (leftNumber - rightNumber) * directionFactor;
+        }
+
+        return String(leftValue || "").localeCompare(String(rightValue || "")) * directionFactor;
+      });
+
+      return sessions;
+    }
+
+    function renderAllSessions() {
+      const container = document.getElementById("sessionsResult");
+      container.classList.remove("hidden");
+      const rows = getFilteredSortedSessions();
+      document.getElementById("sessionsLoaded").textContent = String(state.allSessions.length);
+
+      if (!rows.length) {
+        container.innerHTML = '<div class="empty-state">No hay sesiones que coincidan con el filtro actual.</div>';
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th><button class="sort-button" data-sort-key="patient_id" data-label="Paciente">Paciente</button></th>
+                <th><button class="sort-button" data-sort-key="session_id" data-label="Sesión">Sesión</button></th>
+                <th><button class="sort-button" data-sort-key="timestamp" data-label="Fecha">Fecha</button></th>
+                <th><button class="sort-button" data-sort-key="pitch_hz_mean" data-label="Pitch Hz">Pitch Hz</button></th>
+                <th><button class="sort-button" data-sort-key="hnr_db" data-label="HNR dB">HNR dB</button></th>
+                <th><button class="sort-button" data-sort-key="jitter_pct" data-label="Jitter %">Jitter %</button></th>
+                <th><button class="sort-button" data-sort-key="cluster" data-label="Cluster">Cluster</button></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((session) => `
+                <tr>
+                  <td>${escapeHtml(session.patient_id || "—")}</td>
+                  <td>${escapeHtml(session.session_id || "—")}</td>
+                  <td>${escapeHtml(formatTimestamp(session.timestamp))}</td>
+                  <td class="mono">${formatNumber(session.pitch_hz_mean)}</td>
+                  <td class="mono">${formatNumber(session.hnr_db)}</td>
+                  <td class="mono">${formatNumber(session.jitter_pct)}</td>
+                  <td>${escapeHtml(String(session.cluster ?? "—"))}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      Array.from(container.querySelectorAll(".sort-button")).forEach((button) => {
+        const isActive = button.dataset.sortKey === state.sort.key;
+        const directionMark = isActive ? (state.sort.direction === "asc" ? " ▲" : " ▼") : "";
+        button.textContent = `${button.dataset.label}${directionMark}`;
+      });
+    }
+
+    async function loadHealth() {
+      try {
+        const data = await apiRequest("/health");
+        const apiStatus = document.getElementById("apiStatus");
+        apiStatus.textContent = `${data.status} · v${data.version}`;
+        apiStatus.classList.add("ok");
+      } catch (error) {
+        document.getElementById("apiStatus").textContent = "Sin conexión";
+      }
+    }
+
+    async function loadAllSessions() {
+      clearError("sessionsError");
+      try {
+        state.allSessions = await apiRequest("/sessions");
+        renderAllSessions();
+      } catch (error) {
+        showError("sessionsError", error.message);
+        document.getElementById("sessionsResult").classList.add("hidden");
+      }
+    }
+
+    analyzeForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearError("analyzeError");
+
+      const formData = new FormData(analyzeForm);
+      const feedbackValue = document.getElementById("analyzeFeedback").value.trim();
+      if (!feedbackValue) {
+        formData.delete("feedback");
+      }
+
+      try {
+        const data = await apiRequest("/analyze", {
+          method: "POST",
+          body: formData,
+        });
+        renderAnalyzeResult(data);
+        await loadAllSessions();
+      } catch (error) {
+        showError("analyzeError", error.message);
+      }
+    });
+
+    patientLookupForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearError("patientError");
+      document.getElementById("patientCompareResult").classList.add("hidden");
+
+      const patientId = document.getElementById("patientLookupInput").value.trim();
+      if (!patientId) {
+        showError("patientError", "Ingresa un ID de paciente.");
+        return;
+      }
+
+      try {
+        state.patientData = await apiRequest(`/patient/${encodeURIComponent(patientId)}`);
+        renderPatientHistory(state.patientData);
+        patientCompareButton.disabled = false;
+      } catch (error) {
+        patientCompareButton.disabled = true;
+        showError("patientError", error.message);
+      }
+    });
+
+    patientCompareButton.addEventListener("click", async () => {
+      clearError("patientError");
+      if (!state.patientData) {
+        showError("patientError", "Busca primero un paciente.");
+        return;
+      }
+
+      try {
+        const data = await apiRequest(`/patient/${encodeURIComponent(state.patientData.patient_id)}/compare`);
+        renderPatientComparison(data);
+      } catch (error) {
+        showError("patientError", error.message);
+      }
+    });
+
+    document.getElementById("patientHistoryResult").addEventListener("click", (event) => {
+      const row = event.target.closest(".expandable-row");
+      if (!row) {
+        return;
+      }
+
+      const detailRow = document.getElementById(row.dataset.detailId);
+      if (detailRow) {
+        detailRow.classList.toggle("hidden");
+      }
+    });
+
+    batchForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearError("batchError");
+
+      const formData = new FormData(batchForm);
+      try {
+        const data = await apiRequest("/batch", {
+          method: "POST",
+          body: formData,
+        });
+        renderBatchResult(data);
+        await loadAllSessions();
+      } catch (error) {
+        showError("batchError", error.message);
+      }
+    });
+
+    sessionsFilterInput.addEventListener("input", () => {
+      clearError("sessionsError");
+      renderAllSessions();
+    });
+
+    sessionsRefreshButton.addEventListener("click", async () => {
+      await loadAllSessions();
+    });
+
+    document.getElementById("sessionsResult").addEventListener("click", (event) => {
+      const button = event.target.closest(".sort-button");
+      if (!button) {
+        return;
+      }
+
+      const key = button.dataset.sortKey;
+      if (state.sort.key === key) {
+        state.sort.direction = state.sort.direction === "asc" ? "desc" : "asc";
+      } else {
+        state.sort.key = key;
+        state.sort.direction = "asc";
+      }
+      renderAllSessions();
+    });
+
+    navLinks.forEach((button) => {
+      button.addEventListener("click", () => {
+        setActiveSection(button.dataset.section);
+      });
+    });
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      setActiveSection("analyze");
+      await Promise.all([loadHealth(), loadAllSessions()]);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+librosa
+praat-parselmouth
+hdbscan
+scikit-learn
+pandas
+numpy
+anthropic
+fastapi
+uvicorn[standard]
+python-multipart
+aiofiles

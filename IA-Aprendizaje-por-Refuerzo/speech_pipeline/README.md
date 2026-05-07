@@ -11,7 +11,7 @@ This package provides a lightweight clinical speech workflow with:
 ## Installation
 
 ```bash
-pip install -r speech_pipeline/requirements.txt
+pip install -r requirements.txt
 ```
 
 Set `ANTHROPIC_API_KEY` to enable Claude report generation. Without it, the report module returns a deterministic local fallback report.
@@ -33,6 +33,24 @@ print(result["taxonomy"])
 ```
 
 Pipeline outputs are written to `outputs/`.
+
+## Running the web interface
+
+Start the backend from the repository root:
+
+```bash
+bash run.sh
+```
+
+On Windows:
+
+```bat
+run.bat
+```
+
+Open `frontend/index.html` in your browser after the backend is running on `http://localhost:8000`.
+
+Set `ANTHROPIC_API_KEY` as an environment variable to enable Claude-generated reports. Without it, the application uses the deterministic local fallback report.
 
 ## Smoke Test
 

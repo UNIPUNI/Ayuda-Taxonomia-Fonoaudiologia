@@ -1,0 +1,42 @@
+{
+  "patient_id": "P002",
+  "session_id": "S01",
+  "audio_path": "C:\\Users\\Lucas A\\Desktop\\uni\\Proyectos\\IA-Aprendizaje-por-Refuerzo\\integration_audio\\test_P002_S01.wav",
+  "features": {
+    "pitch_hz_mean": 200.5789474828077,
+    "pitch_hz_std": 0.0,
+    "tempo_bpm": 125.0,
+    "pause_ratio": 0.0,
+    "energy_mean": 0.21066667139530182,
+    "energy_var": 7.174026541179046e-05,
+    "mfcc_1": -537.3507080078125,
+    "mfcc_2": 48.40849304199219,
+    "mfcc_3": 41.562618255615234,
+    "mfcc_4": 36.59297180175781,
+    "hnr_db": 105.68790519691811,
+    "jitter_pct": 3.0587063808155767e-15,
+    "shimmer_pct": 5.288511952026647e-13
+  },
+  "taxonomy": {
+    "hnr_status": "normal",
+    "pitch_status": "mid",
+    "jitter_status": "normal",
+    "pause_status": "scarce"
+  },
+  "report": "Executive Summary\nPatient P002, session S01.\n\nVoice Analysis\nMean pitch: 200.5789474828077, HNR: 105.68790519691811, Jitter: 3.0587063808155767e-15, Shimmer: 5.288511952026647e-13.\n\nBreathing Analysis\nPause ratio: 0.0, Energy mean: 0.21066667139530182.\n\nProsody\nTempo: 125.0, Pitch variability: 0.0.\n\nTaxonomic Profile\n{\"hnr_status\": \"normal\", \"pitch_status\": \"mid\", \"jitter_status\": \"normal\", \"pause_status\": \"scarce\"}\n\nClinical Observations\nAutomated fallback report generated locally.\n\nReport generation note: \"Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set. Or for one of the `X-Api-Key` or `Authorization` headers to be explicitly omitted\"",
+  "rl_score": 1.5916127833030633,
+  "rl_top_features": [
+    [
+      "mfcc_4",
+      0.07692307692307693
+    ],
+    [
+      "mfcc_3",
+      0.07692307692307693
+    ],
+    [
+      "mfcc_2",
+      0.07692307692307693
+    ]
+  ]
+}

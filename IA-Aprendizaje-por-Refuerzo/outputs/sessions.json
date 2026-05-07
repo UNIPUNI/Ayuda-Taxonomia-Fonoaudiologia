@@ -1,0 +1,90 @@
+{
+  "P001": [
+    {
+      "patient_id": "P001",
+      "session_id": "S01",
+      "timestamp": "2026-05-07T20:57:20.954828+00:00",
+      "features": {
+        "pitch_hz_mean": 150.26442824298346,
+        "pitch_hz_std": 2.842170943040401e-14,
+        "tempo_bpm": 125.0,
+        "pause_ratio": 0.0,
+        "energy_mean": 0.21068578958511353,
+        "energy_var": 6.314717029454187e-05,
+        "mfcc_1": -538.7775268554688,
+        "mfcc_2": 43.57939147949219,
+        "mfcc_3": 38.568973541259766,
+        "mfcc_4": 35.40822982788086,
+        "hnr_db": 73.90682035286403,
+        "jitter_pct": 6.188606030808826e-05,
+        "shimmer_pct": 0.0003918962221126457
+      },
+      "taxonomy": {
+        "hnr_status": "normal",
+        "pitch_status": "mid",
+        "jitter_status": "normal",
+        "pause_status": "scarce"
+      },
+      "report": "Executive Summary\nPatient P001, session S01.\n\nVoice Analysis\nMean pitch: 150.26442824298346, HNR: 73.90682035286403, Jitter: 6.188606030808826e-05, Shimmer: 0.0003918962221126457.\n\nBreathing Analysis\nPause ratio: 0.0, Energy mean: 0.21068578958511353.\n\nProsody\nTempo: 125.0, Pitch variability: 2.842170943040401e-14.\n\nTaxonomic Profile\n{\"hnr_status\": \"normal\", \"pitch_status\": \"mid\", \"jitter_status\": \"normal\", \"pause_status\": \"scarce\"}\n\nClinical Observations\nAutomated fallback report generated locally.\n\nReport generation note: \"Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set. Or for one of the `X-Api-Key` or `Authorization` headers to be explicitly omitted\"",
+      "cluster": -1
+    },
+    {
+      "patient_id": "P001",
+      "session_id": "S02",
+      "timestamp": "2026-05-07T20:57:20.954828+00:00",
+      "features": {
+        "pitch_hz_mean": 120.19980385612095,
+        "pitch_hz_std": 0.3316764060327978,
+        "tempo_bpm": 117.1875,
+        "pause_ratio": 0.0,
+        "energy_mean": 0.1779242604970932,
+        "energy_var": 4.547322532744147e-05,
+        "mfcc_1": -115.97118377685547,
+        "mfcc_2": 9.724018096923828,
+        "mfcc_3": 12.383674621582031,
+        "mfcc_4": 12.204118728637695,
+        "hnr_db": 15.635123436888229,
+        "jitter_pct": 0.7418937274897763,
+        "shimmer_pct": 2.6259266239167336
+      },
+      "taxonomy": {
+        "hnr_status": "slightly hoarse",
+        "pitch_status": "mid",
+        "jitter_status": "normal",
+        "pause_status": "scarce"
+      },
+      "report": "Executive Summary\nPatient P001, session S02.\n\nVoice Analysis\nMean pitch: 120.19980385612095, HNR: 15.635123436888229, Jitter: 0.7418937274897763, Shimmer: 2.6259266239167336.\n\nBreathing Analysis\nPause ratio: 0.0, Energy mean: 0.1779242604970932.\n\nProsody\nTempo: 117.1875, Pitch variability: 0.3316764060327978.\n\nTaxonomic Profile\n{\"hnr_status\": \"slightly hoarse\", \"pitch_status\": \"mid\", \"jitter_status\": \"normal\", \"pause_status\": \"scarce\"}\n\nClinical Observations\nAutomated fallback report generated locally.\n\nReport generation note: \"Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set. Or for one of the `X-Api-Key` or `Authorization` headers to be explicitly omitted\"",
+      "cluster": -1
+    }
+  ],
+  "P002": [
+    {
+      "patient_id": "P002",
+      "session_id": "S01",
+      "timestamp": "2026-05-07T20:57:20.955849+00:00",
+      "features": {
+        "pitch_hz_mean": 200.5789474828077,
+        "pitch_hz_std": 0.0,
+        "tempo_bpm": 125.0,
+        "pause_ratio": 0.0,
+        "energy_mean": 0.21066667139530182,
+        "energy_var": 7.174026541179046e-05,
+        "mfcc_1": -537.3507080078125,
+        "mfcc_2": 48.40849304199219,
+        "mfcc_3": 41.562618255615234,
+        "mfcc_4": 36.59297180175781,
+        "hnr_db": 105.68790519691811,
+        "jitter_pct": 3.0587063808155767e-15,
+        "shimmer_pct": 5.288511952026647e-13
+      },
+      "taxonomy": {
+        "hnr_status": "normal",
+        "pitch_status": "mid",
+        "jitter_status": "normal",
+        "pause_status": "scarce"
+      },
+      "report": "Executive Summary\nPatient P002, session S01.\n\nVoice Analysis\nMean pitch: 200.5789474828077, HNR: 105.68790519691811, Jitter: 3.0587063808155767e-15, Shimmer: 5.288511952026647e-13.\n\nBreathing Analysis\nPause ratio: 0.0, Energy mean: 0.21066667139530182.\n\nProsody\nTempo: 125.0, Pitch variability: 0.0.\n\nTaxonomic Profile\n{\"hnr_status\": \"normal\", \"pitch_status\": \"mid\", \"jitter_status\": \"normal\", \"pause_status\": \"scarce\"}\n\nClinical Observations\nAutomated fallback report generated locally.\n\nReport generation note: \"Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set. Or for one of the `X-Api-Key` or `Authorization` headers to be explicitly omitted\"",
+      "cluster": -1
+    }
+  ]
+}

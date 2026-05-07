@@ -1,0 +1,7 @@
+librosa
+praat-parselmouth
+hdbscan
+scikit-learn
+pandas
+numpy
+anthropic

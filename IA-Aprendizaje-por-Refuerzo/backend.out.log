@@ -1,0 +1,10 @@
+INFO:     127.0.0.1:54164 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54174 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54891 - "POST /analyze HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54895 - "POST /analyze HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54896 - "GET /patient/DEMO_PROTO HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54897 - "GET /patient/DEMO_PROTO/compare HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50942 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55940 - "GET /sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55213 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63228 - "GET /sessions HTTP/1.1" 200 OK
